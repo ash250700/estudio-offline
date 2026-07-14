@@ -1,0 +1,62 @@
+<svg viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f1620"/>
+      <stop offset="100%" stop-color="#1c2733"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f2d98a"/>
+      <stop offset="50%" stop-color="#cda44a"/>
+      <stop offset="100%" stop-color="#a9822f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="42%" r="60%">
+      <stop offset="0%" stop-color="#3a4a5c" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#0f1620" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1000" height="1000" fill="#0b1016"/>
+
+  <!-- circulo: contenedor autosuficiente -->
+  <circle cx="500" cy="385" r="205" fill="url(#bg)" stroke="url(#gold)" stroke-width="4"/>
+  <circle cx="500" cy="385" r="205" fill="url(#glow)"/>
+  <circle cx="500" cy="385" r="183" fill="none" stroke="url(#gold)" stroke-width="1.2" opacity="0.55"/>
+
+  <g>
+    <!-- Letra L elegante, tipografia serif clasica -->
+    <text x="500" y="470" text-anchor="middle"
+          font-family="Georgia, 'Times New Roman', serif"
+          font-size="270" font-weight="700"
+          fill="url(#gold)">L</text>
+
+    <!-- WIFI TACHADO: debajo de la L, centrado, dentro del circulo -->
+    <g transform="translate(500,528)">
+      <circle cx="0" cy="18" r="5" fill="url(#gold)"/>
+      <path d="M -11,18 A 11,11 0 0 1 11,18" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M -21,7 A 23,23 0 0 1 21,7" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M -31,-4 A 35,35 0 0 1 31,-4" fill="none" stroke="url(#gold)" stroke-width="6" stroke-linecap="round"/>
+      <!-- hueco de corte -->
+      <line x1="-29" y1="-37" x2="29" y2="21" stroke="#101720" stroke-width="14" stroke-linecap="round"/>
+      <!-- barra de tachado, centrada en el icono -->
+      <line x1="-29" y1="-37" x2="29" y2="21" stroke="url(#gold)" stroke-width="5" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Wordmark -->
+  <text x="500" y="700" text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-size="96" letter-spacing="18"
+        fill="url(#gold)" font-weight="600">LETO</text>
+
+  <line x1="370" y1="740" x2="630" y2="740" stroke="url(#gold)" stroke-width="1.5" opacity="0.7"/>
+
+  <text x="500" y="778" text-anchor="middle"
+        font-family="Georgia, 'Times New Roman', serif"
+        font-style="italic" font-size="30" letter-spacing="2"
+        fill="#d8c793">listo para cualquier reto</text>
+
+  <text x="500" y="822" text-anchor="middle"
+        font-family="Arial, sans-serif"
+        font-size="20" letter-spacing="6"
+        fill="#7c8896">ESTUDIA · RESUME · 100% OFFLINE</text>
+</svg>

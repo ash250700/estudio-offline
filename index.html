@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leto</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0b1016">
+</head>
+<body>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-header-top">
+        <button id="theme-toggle-btn" class="theme-toggle-btn" title="Cambiar modo claro/oscuro">🌙</button>
+      </div>
+      <div class="brand">
+        <img src="assets/logo-round.svg" alt="Leto" class="brand-mark">
+        <h1 class="brand-name">Leto</h1>
+        <p class="brand-tagline">listo para cualquier reto</p>
+      </div>
+    </div>
+    <ul id="folder-list" class="folder-list"></ul>
+    <button id="new-folder-btn" class="btn-primary">+ Nueva carpeta</button>
+    <div class="sidebar-io">
+      <button id="export-btn" class="btn-secondary sidebar-io-btn">⬇ Exportar todo</button>
+      <label class="btn-secondary sidebar-io-btn import-label">
+        ⬆ Importar datos
+        <input type="file" id="import-input" accept=".json" hidden>
+      </label>
+    </div>
+  </aside>
+
+  <div id="sidebar-resizer" class="sidebar-resizer" title="Arrastra para cambiar el ancho"></div>
+
+  <main class="content">
+    <div id="empty-state" class="empty-state">
+      <p>Selecciona una carpeta de la izquierda, o crea una nueva para empezar.</p>
+    </div>
+    <div id="main-panel" class="main-panel" hidden></div>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.0.4/tesseract.min.js"></script>
+
+<script src="js/db.js"></script>
+<script src="js/pdf-extract.js"></script>
+<script src="js/ocr.js"></script>
+<script src="js/embeddings.js"></script>
+<script src="js/search.js"></script>
+<script src="js/llm.js"></script>
+<script src="js/app.js"></script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js').catch((err) => {
+        console.warn('No se pudo registrar el service worker (modo offline limitado):', err);
+      });
+    });
+  }
+</script>
+
+<script>
+  (function initTheme() {
+    const STORAGE_KEY = 'estudio-offline-theme';
+    const btn = document.getElementById('theme-toggle-btn');
+
+    function apply(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+      btn.title = theme === 'dark' ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+    }
+
+    let saved = null;
+    try { saved = localStorage.getItem(STORAGE_KEY); } catch {}
+
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    apply(saved || (prefersDark ? 'dark' : 'light'));
+
+    btn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      apply(next);
+      try { localStorage.setItem(STORAGE_KEY, next); } catch {}
+    });
+  })();
+</script>
+
+<script>
+  (function initSidebarResize() {
+    const sidebar = document.getElementById('sidebar');
+    const resizer = document.getElementById('sidebar-resizer');
+    const MIN_WIDTH = 180;
+    const MAX_WIDTH = 480;
+    const STORAGE_KEY = 'estudio-offline-sidebar-width';
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) sidebar.style.width = `${saved}px`;
+    } catch {
+      // si el navegador bloquea localStorage, se queda con el ancho por defecto
+    }
+
+    let dragging = false;
+
+    resizer.addEventListener('mousedown', () => {
+      dragging = true;
+      document.body.style.userSelect = 'none';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!dragging) return;
+      const width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, e.clientX));
+      sidebar.style.width = `${width}px`;
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!dragging) return;
+      dragging = false;
+      document.body.style.userSelect = '';
+      try {
+        localStorage.setItem(STORAGE_KEY, parseInt(sidebar.style.width, 10));
+      } catch {
+        // sin persistencia si localStorage no está disponible
+      }
+    });
+
+    // soporte táctil básico (tablets)
+    resizer.addEventListener('touchstart', () => { dragging = true; }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      if (!dragging) return;
+      const x = e.touches[0].clientX;
+      const width = Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, x));
+      sidebar.style.width = `${width}px`;
+    }, { passive: true });
+    window.addEventListener('touchend', () => {
+      if (!dragging) return;
+      dragging = false;
+      try {
+        localStorage.setItem(STORAGE_KEY, parseInt(sidebar.style.width, 10));
+      } catch {}
+    });
+  })();
+</script>
+</body>
+</html>
