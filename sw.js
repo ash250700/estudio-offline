@@ -2,7 +2,7 @@
 // las librerías de CDN) para que, tras la primera visita con conexión,
 // vuelva a abrir y funcionar sin internet.
 
-const CACHE_NAME = 'estudio-offline-v3';
+const CACHE_NAME = 'estudio-offline-v4';
 
 // Lo esencial de la propia app: se cachea sí o sí en la instalación
 const APP_SHELL = [
